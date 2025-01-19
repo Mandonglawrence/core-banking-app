@@ -7,4 +7,5 @@ public interface AccountService {
 
     AccountDto createAccount(AccountDto accountDto);
     Account findByAccountNumber(String accountNumber);
+    AccountDto updateBalance(AccountDto accountDto);
 }

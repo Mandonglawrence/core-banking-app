@@ -22,6 +22,4 @@ public class Account {
     private double balance;
     @Column(nullable = false, unique = true, name = "account_number")
     private String accountNumber;
-
-
 }

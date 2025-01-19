@@ -21,6 +21,15 @@ public class AccountServiceImplementation implements AccountService {
     }
 
     @Override
+    public AccountDto updateBalance(AccountDto accountDto) {
+        Account account = AccountMapper.mapToAccount(accountDto);
+        Account accountToBeUpdated = accountRepository.findByAccountNumber(account.getAccountNumber());
+        accountToBeUpdated.setBalance(account.getBalance() + accountToBeUpdated.getBalance());
+        accountRepository.save(accountToBeUpdated);
+        return AccountMapper.mapToAccountDto(accountToBeUpdated);
+    }
+
+    @Override
     public AccountDto createAccount(AccountDto accountDto) {
         Account account = AccountMapper.mapToAccount(accountDto);
 
