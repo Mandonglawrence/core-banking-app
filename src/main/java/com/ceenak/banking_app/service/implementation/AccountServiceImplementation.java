@@ -9,6 +9,11 @@ import com.ceenak.banking_app.repository.AccountRepository;
 import com.ceenak.banking_app.service.AccountService;
 import com.ceenak.banking_app.utils.AccountNumberGenerator;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Assert;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+
 
 @Service
 public class AccountServiceImplementation implements AccountService {
@@ -27,6 +32,11 @@ public class AccountServiceImplementation implements AccountService {
     public AccountDto updateBalance(AccountDto accountDto) {
         Account account = AccountMapper.mapToAccount(accountDto);
         Account accountToBeUpdated = accountRepository.findByAccountNumber(account.getAccountNumber());
+
+        if (accountToBeUpdated == null) {
+            throw new AccountNotFoundException("Account not found for account number: " + account.getAccountNumber());
+        }
+
         accountToBeUpdated.setBalance(account.getBalance() + accountToBeUpdated.getBalance());
         accountRepository.save(accountToBeUpdated);
         return AccountMapper.mapToAccountDto(accountToBeUpdated);
@@ -50,7 +60,22 @@ public class AccountServiceImplementation implements AccountService {
     }
 
     @Override
+    @Transactional
     public AccountDto transferFunds(FundsTransferDto fundsTransferDto) {
+
+        // Validate input
+        if (fundsTransferDto.getSenderAccountNumber() == null) {
+            throw new AccountNotFoundException("From account must not be null");
+        }
+        if (fundsTransferDto.getReceiverAccountNumber() == null) {
+            throw new AccountNotFoundException("To account must not be null");
+        }
+        if (fundsTransferDto.getTransferAmount() == null) {
+            throw new AccountNotFoundException("Amount must not be null");
+        }
+        if (fundsTransferDto.getTransferAmount() <= 0) {
+            throw new AccountNotFoundException("Amount must be positive");
+        }
         // Fetch sender and receiver account details from the repository using account numbers
         Account senderDetails = accountRepository.findByAccountNumber(fundsTransferDto.getSenderAccountNumber());
         Account receiverDetails = accountRepository.findByAccountNumber(fundsTransferDto.getReceiverAccountNumber());
